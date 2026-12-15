@@ -5,8 +5,9 @@
 # Everything pathogen-specific is in config/. The pipeline, its gates and its
 # steps live in wildphylo (installed in the env, pinned by tag in
 # environment.yml); this file only asks the installed package where its
-# Snakefile is and includes it, so builds land in ./builds/ and a build's
-# provenance records the wildphylo version it ran with.
+# Snakefile is and includes it, so builds land in ./builds/. The wildphylo
+# version and install commit are recorded in wildphylo.json beside
+# provenance.json (wildphylo itself writes provenance.json).
 import wildphylo
 
 try:
@@ -24,8 +25,18 @@ except FileNotFoundError as err:
 include: str(_pipeline)
 
 
+rule wildphylo_version:
+    """The wildphylo version and install commit this build ran with."""
+    output: json = L.root / "wildphylo.json"
+    run:
+        import json, sys
+        sys.path.insert(0, str(Path(workflow.basedir) / "scripts"))
+        import wildphylo_record
+        Path(output.json).write_text(json.dumps(wildphylo_record.record(), indent=2))
+
+
 # Snakemake takes the first rule of the *outer* file as the default target, and
 # an included file's `rule all` does not count. Point the default at it.
 rule cdv:
     default_target: True
-    input: rules.all.input
+    input: rules.all.input, rules.wildphylo_version.output.json

@@ -131,7 +131,11 @@ jobs:
           NCBI_EMAIL: ${{ secrets.NCBI_EMAIL }}
           NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
         run: |
+          # provenance.json is reachable only through `rule all`, so the file the
+          # commit step requires is asked for by name next to the temporal gate.
           snakemake --configfile config/cdv.yaml --cores 4 \
+            "builds/cdv/$(date +%Y%m%d)/provenance.json" \
+            "builds/cdv/$(date +%Y%m%d)/wildphylo.json" \
             "builds/cdv/$(date +%Y%m%d)/temporal/H_temporal_signal.json"
 
       # The comparison is written into the build so it is committed with the
@@ -153,6 +157,23 @@ jobs:
           [ -f "$out" ] && cat "$out" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
+      # Runs whenever the pipeline finished, including when the comparison
+      # flagged a change, so a flagged build still leaves its audit trail.
+      - name: Commit the audit trail
+        id: commit
+        if: always() && steps.pipeline.outcome == 'success'
+        shell: bash -el {0}
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          build="builds/cdv/$(date +%Y%m%d)"
+          [ -f "$build/provenance.json" ] || { echo "no provenance.json in $build"; exit 1; }
+          [ -f "$build/wildphylo.json" ] || { echo "no wildphylo.json in $build"; exit 1; }
+          git add "$build"
+          git diff --staged --quiet || \
+            git commit -m "Scheduled rebuild: cdv $(date +%Y-%m-%d)"
+          git push
+
       # Two different failures, two different issues: a comparison that
       # flagged a change is a finding to review; anything else is a broken run.
       - name: Open an issue if the rebuild did not pass
@@ -160,19 +181,14 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
-            github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: '${{ steps.compare.outcome }}' === 'failure'
-                ? `Scheduled rebuild flagged a change (${new Date().toISOString().slice(0, 10)})`
-                : `Scheduled rebuild failed before the comparison (${new Date().toISOString().slice(0, 10)})`,
-              body: '${{ steps.compare.outcome }}' !== 'failure' ? [
-                'The scheduled rebuild stopped before comparing against the',
-                'previous build (setup, fetch or the pipeline failed). Nothing was',
-                'committed. See the run log.',
-                '',
-                `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
-              ].join('\n') : [
+            const day = new Date().toISOString().slice(0, 10);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const flagged = '${{ steps.compare.outcome }}' === 'failure';
+            const commitFailed = '${{ steps.commit.outcome }}' === 'failure';
+            let title, body;
+            if (flagged) {
+              title = `Scheduled rebuild flagged a change (${day})`;
+              body = [
                 'The scheduled rebuild did not pass its comparison against the',
                 'previous build. The usual causes:',
                 '',
@@ -185,22 +201,36 @@ jobs:
                 'on real hardware plus `wildphylo gates compare` against the',
                 'served JSON first.',
                 '',
-                `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
-              ].join('\n'),
+                `Run: ${run}`
+              ];
+              if (flagged && commitFailed) {
+                body.splice(body.length - 1, 0,
+                  'The commit step also failed, so this build is not in builds/.',
+                  '');
+              }
+            } else if (commitFailed) {
+              title = `Scheduled rebuild could not commit its audit trail (${day})`;
+              body = [
+                'The pipeline and the comparison finished, but the commit step',
+                'failed (a missing provenance.json, or the push was rejected).',
+                'The build is not in builds/. See the run log.',
+                '',
+                `Run: ${run}`
+              ];
+            } else {
+              title = `Scheduled rebuild failed before the comparison (${day})`;
+              body = [
+                'The scheduled rebuild stopped before comparing against the',
+                'previous build (setup, fetch or the pipeline failed). Nothing was',
+                'committed. See the run log.',
+                '',
+                `Run: ${run}`
+              ];
+            }
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body: body.join('\n'),
               labels: ['rebuild', 'needs-review']
             })
-
-      # Runs whenever the pipeline finished, including when the comparison
-      # flagged a change, so a flagged build still leaves its audit trail.
-      - name: Commit the audit trail
-        if: always() && steps.pipeline.outcome == 'success'
-        shell: bash -el {0}
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          build="builds/cdv/$(date +%Y%m%d)"
-          [ -f "$build/provenance.json" ] || { echo "no provenance.json in $build"; exit 1; }
-          git add "$build"
-          git diff --staged --quiet || \
-            git commit -m "Scheduled rebuild: cdv $(date +%Y-%m-%d)"
-          git push
