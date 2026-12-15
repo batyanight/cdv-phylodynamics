@@ -32,7 +32,8 @@ class CompareStepReadsTheConfig(unittest.TestCase):
         self.assertTrue((ROOT / "config" / "cdv.yaml").is_file())
 
     def test_passes_the_dated_build_dir(self):
-        self.assertRegex(compare_command(), r'--build-dir "?builds/cdv/\$\(date \+%Y%m%d\)"?')
+        self.assertRegex(compare_command(), r'--build-dir "\$build"')
+        self.assertRegex(WORKFLOW.read_text(), r'build="builds/cdv/\$\(date \+%Y%m%d\)"')
 
     def test_does_not_override_thresholds_with_flags(self):
         cmd = compare_command()
