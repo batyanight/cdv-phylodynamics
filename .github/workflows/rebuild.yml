@@ -63,7 +63,7 @@ jobs:
         run: |
           wildphylo publish check-updates \
             --config-dir config --only cdv \
-            --builds-dir builds/cdv \
+            --builds-dir builds \
             --github-output
 
   rebuild:
