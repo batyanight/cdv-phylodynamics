@@ -48,6 +48,10 @@ class RebuildWorkflow(unittest.TestCase):
         self.assertIn("steps.commit.outcome", issue)
         self.assertRegex(step("Commit the audit trail"), r"\n        id: commit\n")
 
+    def test_a_flagged_change_does_not_hide_a_failed_commit(self):
+        issue = step("Open an issue")
+        self.assertRegex(issue, r"flagged\s*&&\s*commitFailed")
+
 
 if __name__ == "__main__":
     unittest.main()

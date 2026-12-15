@@ -168,6 +168,11 @@ jobs:
                 '',
                 `Run: ${run}`
               ];
+              if (flagged && commitFailed) {
+                body.splice(body.length - 1, 0,
+                  'The commit step also failed, so this build is not in builds/.',
+                  '');
+              }
             } else if (commitFailed) {
               title = `Scheduled rebuild could not commit its audit trail (${day})`;
               body = [

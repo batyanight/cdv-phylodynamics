@@ -25,8 +25,6 @@ except FileNotFoundError as err:
 include: str(_pipeline)
 
 
-# Snakemake takes the first rule of the *outer* file as the default target, and
-# an included file's `rule all` does not count. Point the default at it.
 rule wildphylo_version:
     """The wildphylo version and install commit this build ran with."""
     output: json = L.root / "wildphylo.json"
@@ -37,6 +35,8 @@ rule wildphylo_version:
         Path(output.json).write_text(json.dumps(wildphylo_record.record(), indent=2))
 
 
+# Snakemake takes the first rule of the *outer* file as the default target, and
+# an included file's `rule all` does not count. Point the default at it.
 rule cdv:
     default_target: True
     input: rules.all.input, rules.wildphylo_version.output.json
