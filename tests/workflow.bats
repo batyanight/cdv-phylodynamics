@@ -11,8 +11,12 @@ WF=.github/workflows/rebuild.yml
   ! echo "$block" | grep -q -- '--builds-dir builds/cdv'
 }
 
-@test "gates compare still gets the pathogen directory builds/cdv" {
-  grep -q -- '--builds-dir builds/cdv' "$WF"
+@test "gates compare takes the dated build, not a builds directory" {
+  # Since the compare step passes --config and --build-dir (home#331), the
+  # pathogen directory is derived from the build, so no --builds-dir builds/cdv.
+  block=$(awk '/wildphylo gates compare/{f=1} f{print} /\|\| status=/{if(f) exit}' "$WF")
+  echo "$block" | grep -q -- '--build-dir'
+  ! echo "$block" | grep -q -- '--builds-dir'
 }
 
 # Issue batyanight/home#328: an Entrez or credential failure is a decision with
