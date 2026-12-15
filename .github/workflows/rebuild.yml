@@ -53,6 +53,10 @@ jobs:
       # One esearch with retmax=0. It downloads nothing, and it exists so that
       # builds/ is a log of when the dataset changed rather than a log of the
       # cron schedule.
+      # --builds-dir here is the parent of the pathogen directory (builds),
+      # because check-updates appends the pathogen id. `gates compare` below
+      # takes the pathogen directory itself (builds/cdv). Same flag, different
+      # level, until wildphylo makes them agree.
       - name: Compare the accession count against the last build
         id: delta
         shell: bash -el {0}
@@ -63,8 +67,35 @@ jobs:
         run: |
           wildphylo publish check-updates \
             --config-dir config --only cdv \
-            --builds-dir builds/cdv \
+            --builds-dir builds \
+            --out-json check-updates.json \
             --github-output
+
+      # check-updates exits 0 for an Entrez failure, a bad credential or a
+      # dataset that lost records, and then writes proceed=false, which is
+      # indistinguishable from "no new records". Fail the job on those.
+      - name: Fail on error decisions
+        shell: bash -el {0}
+        run: scripts/fail-on-error-decisions.sh check-updates.json
+
+      - name: Open an issue if the check failed
+        if: failure()
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Scheduled rebuild check failed (${new Date().toISOString().slice(0, 10)})`,
+              body: [
+                'The check job failed, so no rebuild ran. Likely causes: Entrez',
+                'was unreachable, NCBI_EMAIL or NCBI_API_KEY is missing or bad, the',
+                'dataset lost records, or the environment install failed. See the run log.',
+                '',
+                `Run: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`
+              ].join('\n'),
+              labels: ['rebuild', 'needs-review']
+            })
 
   rebuild:
     name: rebuild cdv
