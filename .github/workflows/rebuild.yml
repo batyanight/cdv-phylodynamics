@@ -109,12 +109,16 @@ jobs:
         id: compare
         shell: bash -el {0}
         run: |
-          out="builds/cdv/$(date +%Y%m%d)/build_comparison.md"
+          build="builds/cdv/$(date +%Y%m%d)"
+          out="$build/build_comparison.md"
           status=0
+          # --config and --build-dir make the step read its thresholds from
+          # nextstrain.update in config/cdv.yaml and write build_comparison.json
+          # next to the markdown report. Do not pass --max-tmrca-shift or
+          # --alert-on-sequence-loss: a flag would override the config.
           wildphylo gates compare \
-            --pathogen cdv \
-            --builds-dir builds/cdv \
-            --out "$out" || status=$?
+            --config config/cdv.yaml \
+            --build-dir "$build" || status=$?
           [ -f "$out" ] && cat "$out" >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
 
