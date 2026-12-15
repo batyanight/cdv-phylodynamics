@@ -104,6 +104,7 @@ jobs:
           # commit step requires is asked for by name next to the temporal gate.
           snakemake --configfile config/cdv.yaml --cores 4 \
             "builds/cdv/$(date +%Y%m%d)/provenance.json" \
+            "builds/cdv/$(date +%Y%m%d)/wildphylo.json" \
             "builds/cdv/$(date +%Y%m%d)/temporal/H_temporal_signal.json"
 
       # The comparison is written into the build so it is committed with the
@@ -132,6 +133,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           build="builds/cdv/$(date +%Y%m%d)"
           [ -f "$build/provenance.json" ] || { echo "no provenance.json in $build"; exit 1; }
+          [ -f "$build/wildphylo.json" ] || { echo "no wildphylo.json in $build"; exit 1; }
           git add "$build"
           git diff --staged --quiet || \
             git commit -m "Scheduled rebuild: cdv $(date +%Y-%m-%d)"
