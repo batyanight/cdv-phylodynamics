@@ -343,6 +343,22 @@ data. Population dynamics are therefore not inferred and no demographic claims a
 Host states: procyonid (91), wild_canid (32), mustelid (23), domestic_dog (8),
 wild_felid (8).
 
+**Label and state are not the same field for MK487378.** The wild_felid count of 8
+includes MK487378, whose true host is *Ailurus fulgens* (§8.1 counts it as the single
+ailurid). Two fields are deliberately kept apart for this tip:
+
+- the *model state*, the value the chain sampled, is `wild_felid` (§9.3 says why);
+- the *display label*, the host written into the tip name of the published MCC tree
+  (`beast/clade3/run100M_fixed/clade3_mcc_fixed.tree`) and the host field of
+  `auspice/cdv-phylodynamics.json`, is `ailurid`, the host GenBank records.
+
+So the published tree and Auspice show a sixth host value that the 5-state model never
+had. It is metadata, not a modelled state. The tip's own annotation in the MCC tree still
+reads `location=wild_felid,location.prob=1.0`, which is the state the chain used. The run
+XMLs under `beast/clade3/run100M_fixed/` name the tip `MK487378|wild_felid|2016.500`; the
+trait files (`beast/clade3/traits_with_header.txt`, `beast/drt/H_clade_3_clean_traits.txt`)
+name it `MK487378|ailurid|2016.500`.
+
 ### 9.3 Model decisions arising from numerical instability
 
 Two modifications were required and both are analytically material, so they are recorded
@@ -376,6 +392,18 @@ than wrong. `wildphylo gates compare` will report that difference, and it is
 the only intended one in the trait block. The `?` route has not been run
 against the crash above, so a rebuild should be watched through the first
 10⁶ states.
+
+*Why the published tree's tip name says ailurid.* The tip was renamed in the MCC tree
+after the chain finished, in commit 83c3ed1 ("Correct host label for MK487378 in the clade
+3 MCC tree"), in both the Taxlabels and Translate blocks. Host is embedded in the taxon
+label, and the `wild_felid` label joined no metadata in `09_make_auspice.py`, so that tip
+came out of the export with no host, country or species. The commit records the
+consequence for this section: "the BEAST chain sampled with wild_felid for this tip.
+Relabelling the MCC tree does not change the posterior, so one of 162 tips carried a
+mis-assigned host state in the discrete trait analysis. Rerun the chain if the host
+reconstruction is load-bearing." The relabel is a display correction, not a change to the
+analysis: the ancestral state reconstruction in §9.8 rests on a chain in which this tip
+was a felid observation.
 
 The config earlier also mapped `domestic_cat` to the felid state. No rule in
 `config/host_groups.tsv` produces `domestic_cat` (domestic cat is filed under
