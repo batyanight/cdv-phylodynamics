@@ -31,12 +31,12 @@ version is printed in that run's own output; "pinned" means it is the version
 The exploration notebook ran on a Python 3.10.9 kernel, so the scripts' Python may not
 have been the pinned 3.11. BEAST was launched from an install folder named `BEAST 2.7.7`
 (`beast/clade3/run100M*/run_all.sh`), but every published chain's `run.out` reports
-BEAST v2.7.8. The current pipeline (wildphylo `v0.3.0`) runs on newer
+BEAST v2.7.8. The current pipeline (wildphylo `0.3.1`) runs on newer
 versions, MAFFT 7.526 and IQ-TREE 3.1.4 among them; its exact versions for macOS and
 Linux are in `conda-lock.yml`.
 
-The pipeline is [wildphylo](https://github.com/batyanight/wildphylo), version `v0.3.0`,
-installed from the tag pinned in `environment.yml`. Each step is a
+The pipeline is [wildphylo](https://github.com/batyanight/wildphylo), version `0.3.1`,
+installed from the version pinned in `environment.yml`. Each step is a
 `wildphylo <stage> <step>` command; the Snakefile in this repository includes
 wildphylo's workflow with `config/cdv.yaml`. The configuration files, the audit trail of
 each build, the final BEAST XMLs for the published runs and the served Auspice dataset

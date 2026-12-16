@@ -27,7 +27,7 @@ references:
     authors:
       - family-names: Nightingale
         given-names: Batya
-    version: 0.3.0
+    version: 0.3.1
     repository-code: "https://github.com/batyanight/wildphylo"
 keywords:
   - canine distemper virus
