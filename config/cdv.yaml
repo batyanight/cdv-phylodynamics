@@ -76,7 +76,7 @@ dates:
   min_year: 1970
   max_year: null          # null = current year + 1
   # Year-only dates are the majority here. The published run fixed each tip at
-  # the midpoint of its interval (METHODS 3; no MRCAPrior or TipDatesRandomWalker
+  # the midpoint of its interval (METHODS 3.3; no MRCAPrior or TipDatesRandomWalker
   # in the published XML), so the config says midpoint. It follows the run, not
   # the other way round (batyanight/home#405). Use interval only for a new analysis.
   imprecise_date_policy: midpoint   # midpoint | interval | exclude
