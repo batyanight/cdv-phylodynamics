@@ -25,7 +25,9 @@
 AF164967	America-2	A75/17	nuc	Standard CDV reference genome, widely used
 AF112189	America-2	(reference)	nuc	US patent 8647637 lineage reference panel
 Z47762	America-2	(reference)	nuc	US patent 8647637 lineage reference panel
-AF259552	America-2	(reference)	nuc	US patent 8647637 lineage reference panel
+# EXCLUDED: AF259552	America-2	(reference)	nuc	US patent 8647637 lineage reference panel
+#   Reason: distance 0.106 from the clade, as far as the vaccine strains, so its America-2 label is
+#   incorrect (METHODS.md 9.10). A commented row is not read as an anchor.
 ACD92997	America-2	16407	prot	Bui et al. 2017 Vietnam study reference panel
 AHM26181	America-2	171391-513	prot	Bui et al. 2017 reference panel
 AAT94553	America-2	01-2689	prot	Bui et al. 2017 reference panel

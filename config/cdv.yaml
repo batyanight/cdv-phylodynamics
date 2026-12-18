@@ -119,7 +119,9 @@ references:
   # Reference sequences NAME clades; they are not dated tips. All eight usable
   # CDV nucleotide references lack /collection_date and /host, so requiring them
   # to pass the analysis filters removed every one of them and left the clades
-  # unnameable. As anchors they enter the alignment and the tree but are
+  # unnameable. AF259552 is one of the eight but is excluded as mislabelled
+  # (commented out in the table, METHODS 9.10), so seven are admitted.
+  # As anchors they enter the alignment and the tree but are
   # excluded from the temporal regression, the subsample and the trait
   # analysis. Protein accessions in the table are skipped: nothing resolves
   # them to nucleotide records.
