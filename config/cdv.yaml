@@ -75,9 +75,11 @@ dates:
   # Sequences predating the sequencing era are data-entry errors.
   min_year: 1970
   max_year: null          # null = current year + 1
-  # Year-only dates are the majority here. 'interval' samples the tip date
-  # within its uncertainty window rather than fixing it at the midpoint.
-  imprecise_date_policy: interval   # midpoint | interval | exclude
+  # Year-only dates are the majority here. The published run fixed each tip at
+  # the midpoint of its interval (METHODS 3; no MRCAPrior or TipDatesRandomWalker
+  # in the published XML), so the config says midpoint. It follows the run, not
+  # the other way round (batyanight/home#405). Use interval only for a new analysis.
+  imprecise_date_policy: midpoint   # midpoint | interval | exclude
 
 # --- host normalisation -----------------------------------------------------
 hosts:

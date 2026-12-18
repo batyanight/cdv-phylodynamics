@@ -32,6 +32,12 @@ class PublishedRunMatchesConfig(unittest.TestCase):
         self.assertNotIn("BitFlipOperator", xml)
         self.assertEqual([v for _, v in key_values(CONFIG, "bssvs")], ["false"])
 
+    def test_tip_date_policy_matches_published_xml(self):
+        xml = XML.read_text()
+        self.assertNotIn("MRCAPrior", xml)
+        self.assertNotIn("TipDatesRandomWalker", xml)
+        self.assertEqual([v for _, v in key_values(CONFIG, "imprecise_date_policy")], ["midpoint"])
+
 
 if __name__ == "__main__":
     unittest.main()
