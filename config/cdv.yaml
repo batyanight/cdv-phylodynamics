@@ -183,7 +183,11 @@ beast:
     enabled: true
     trait: host_group
     symmetric: true          # false gives directional rates; needs more data
-    bssvs: true
+    # false matches the published run and METHODS 9.3: the rate indicators are
+    # fixed (estimate="false" in the published XML) because with BSSVS on an
+    # ancestral-state draw fails when all indicators for a state go to zero.
+    # The config follows the run, not the other way round (batyanight/home#404).
+    bssvs: false
     # Tip-label randomisation: does host associate with the tree at all?
     # Minutes on the existing posterior. See wildphylo's DECISIONS.md, DR-009.
     signal_gate: true
