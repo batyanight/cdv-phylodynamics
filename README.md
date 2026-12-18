@@ -99,7 +99,7 @@ rewritten. What happens next, in order and with the commands, is
 ## Pipeline
 
 The analysis is run by [wildphylo](https://github.com/batyanight/wildphylo), installed
-from the tag pinned in `environment.yml` (`v0.3.0`). Every step is a
+from the version pinned in `environment.yml` (`0.3.1`). Every step is a
 `wildphylo <stage> <step>` command; the stages are fetch, curate, align, tree, gates, beast,
 auspice and publish. Every exclusion is logged with a machine-readable reason, and a gate
 that fails stops the run. The gates:
@@ -118,7 +118,7 @@ that fails stops the run. The gates:
   (`wildphylo gates compare`); a lost sequence or a moved TMRCA is a regression until
   explained.
 
-Terms follow wildphylo's [GLOSSARY.md](https://github.com/batyanight/wildphylo/blob/v0.3.0/GLOSSARY.md).
+Terms follow wildphylo's [GLOSSARY.md](https://github.com/batyanight/wildphylo/blob/v0.3.1/GLOSSARY.md).
 
 **Versions.** The analysis reported in Findings was run with the standalone numbered
 scripts that preceded wildphylo. That code is at tag `v1.0.1`; the Zenodo release is
