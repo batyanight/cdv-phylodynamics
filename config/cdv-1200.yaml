@@ -37,7 +37,6 @@ locus:
     - 7079
     - 8902
   annotation_overlength_tolerance: 0.02
-  imprecise_date_policy: midpoint
 dates:
   min_year: 1970
   max_year: null

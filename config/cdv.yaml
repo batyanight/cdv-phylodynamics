@@ -75,9 +75,11 @@ dates:
   # Sequences predating the sequencing era are data-entry errors.
   min_year: 1970
   max_year: null          # null = current year + 1
-  # Year-only dates are the majority here. 'interval' samples the tip date
-  # within its uncertainty window rather than fixing it at the midpoint.
-  imprecise_date_policy: interval   # midpoint | interval | exclude
+  # Year-only dates are the majority here. The published run fixed each tip at
+  # the midpoint of its interval (METHODS 3.3; no MRCAPrior or TipDatesRandomWalker
+  # in the published XML), so the config says midpoint. It follows the run, not
+  # the other way round (batyanight/home#405). Use interval only for a new analysis.
+  imprecise_date_policy: midpoint   # midpoint | interval | exclude
 
 # --- host normalisation -----------------------------------------------------
 hosts:
@@ -117,7 +119,9 @@ references:
   # Reference sequences NAME clades; they are not dated tips. All eight usable
   # CDV nucleotide references lack /collection_date and /host, so requiring them
   # to pass the analysis filters removed every one of them and left the clades
-  # unnameable. As anchors they enter the alignment and the tree but are
+  # unnameable. AF259552 is one of the eight but is excluded as mislabelled
+  # (commented out in the table, METHODS 9.10), so seven are admitted.
+  # As anchors they enter the alignment and the tree but are
   # excluded from the temporal regression, the subsample and the trait
   # analysis. Protein accessions in the table are skipped: nothing resolves
   # them to nucleotide records.
@@ -183,7 +187,11 @@ beast:
     enabled: true
     trait: host_group
     symmetric: true          # false gives directional rates; needs more data
-    bssvs: true
+    # false matches the published run and METHODS 9.3: the rate indicators are
+    # fixed (estimate="false" in the published XML) because with BSSVS on an
+    # ancestral-state draw fails when all indicators for a state go to zero.
+    # The config follows the run, not the other way round (batyanight/home#404).
+    bssvs: false
     # Tip-label randomisation: does host associate with the tree at all?
     # Minutes on the existing posterior. See wildphylo's DECISIONS.md, DR-009.
     signal_gate: true

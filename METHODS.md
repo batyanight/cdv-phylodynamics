@@ -575,7 +575,8 @@ name-based vaccine filtering (§3.2) did not miss vaccine-derived sequences.
 
 **Reference excluded.** AF259552, listed as America-2 in a patent filing, sat at distance
 0.106 (as far as the vaccine strains), indicating its lineage label is incorrect. It was
-excluded and the exclusion documented in `config/lineage_references.tsv`.
+excluded: its row in `config/lineage_references.tsv` is commented out with the reason, so
+it is not admitted as an anchor.
 
 **Nomenclature.** The original H-gene scheme (Martella et al. 2006; Nikolin et al. 2012)
 recognised nine lineages; current classifications recognise 17–19. This work follows the
@@ -632,9 +633,9 @@ downloads whatever the taxon query returns (txid 11232, `NOT patent[Title]`), an
 `curate metadata` flags the records whose accession matches a nucleotide row of
 the table. A table accession absent from the fetched set is omitted with a log
 warning, "reference anchors not present in ...", not an error; protein accessions
-in the table are skipped the same way. Three of the eight nucleotide references
-are the US patent 8647637 panel, so the `NOT patent[Title]` filter is the first
-thing to check if a lineage goes unnamed.
+in the table are skipped the same way. Of the eight nucleotide rows, AF259552 is
+excluded (§9.10) and five of the seven admitted are the US patent 8647637 panel, so the
+`NOT patent[Title]` filter is the first thing to check if a lineage goes unnamed.
 
 Reference sequences with published lineage designations are merged with the query set,
 realigned, and a classification tree built. Lineage assignment follows from which
