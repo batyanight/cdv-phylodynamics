@@ -90,5 +90,74 @@ class RebuildWorkflow(unittest.TestCase):
         self.assertRegex(issue, r"flagged\s*&&\s*commitFailed")
 
 
+class FlaggedBuilds(unittest.TestCase):
+    """home#409: a regression is not the next baseline; a review leaves a trace."""
+
+    def test_compare_step_exports_the_verdict(self):
+        compare = step("Compare against the previous build")
+        self.assertRegex(compare, r"\n        id: compare\n")
+        self.assertIn("build_comparison.json", compare)
+        self.assertRegex(compare, r'verdict=.*>> "\$GITHUB_OUTPUT"')
+
+    def test_a_review_verdict_opens_an_issue(self):
+        issue = step("Open an issue if the comparison asks for review")
+        self.assertIn("steps.compare.outputs.verdict == 'review'", issue)
+        self.assertIn("always()", issue)
+        self.assertIn("issues.create", issue)
+
+    def test_the_regression_issue_names_the_quarantined_build(self):
+        self.assertIn("-regression", step("Open an issue if the rebuild"))
+
+
+class QuarantinedBuildIsNotTheBaseline(unittest.TestCase):
+    """Runs wildphylo's own baseline selection when wildphylo is importable."""
+
+    def setUp(self):
+        try:
+            from wildphylo.stages import gates, publish  # noqa: F401
+        except ImportError:
+            self.skipTest("wildphylo is not installed (the cdv-phylo env has it)")
+
+    def test_next_run_compares_against_the_last_good_build(self):
+        import json
+        import subprocess
+        import tempfile
+
+        from wildphylo.stages.gates import compare_builds, dated_builds
+        from wildphylo.stages.publish import previous_build
+
+        with tempfile.TemporaryDirectory() as tmp:
+            builds = Path(tmp) / "builds"
+            full = [f"MZ1{i:05d}" for i in range(100)]
+
+            def build(name, accs, verdict=None):
+                d = builds / "cdv" / name
+                (d / "raw").mkdir(parents=True)
+                (d / "raw" / "cdv.acc").write_text("\n".join(accs) + "\n")
+                if verdict:
+                    (d / "build_comparison.json").write_text(json.dumps({"verdict": verdict}))
+                return d
+
+            build("20260101", full, "ok")
+            flagged = build("20260201", full[:90], "regression")
+            out = subprocess.run(
+                [str(ROOT / "scripts" / "quarantine-regression.sh"), str(flagged)],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+            self.assertEqual(out, f"{flagged}-regression")
+
+            # check-updates' baseline is the last good build, not the flagged one.
+            self.assertEqual(previous_build(builds, "cdv"), ("20260101", 100))
+
+            # Next month's gates compare pairs the new build with the last good
+            # one, so the ten lost accessions are reported again.
+            build("20260301", full[:90])
+            prev, curr = dated_builds(builds / "cdv")[-2:]
+            self.assertEqual((prev.name, curr.name), ("20260101", "20260301"))
+            self.assertEqual(compare_builds(prev, curr, "cdv").verdict, "regression")
+
+
 if __name__ == "__main__":
     unittest.main()

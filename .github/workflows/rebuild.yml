@@ -155,10 +155,20 @@ jobs:
             --config config/cdv.yaml \
             --build-dir "$build" || status=$?
           [ -f "$out" ] && cat "$out" >> "$GITHUB_STEP_SUMMARY"
+          # The verdict (ok, review or regression; none for a first build)
+          # drives the quarantine in the commit step and the review issue.
+          verdict=none
+          [ -f "$build/build_comparison.json" ] && \
+            verdict=$(jq -r '.verdict // "none"' "$build/build_comparison.json")
+          echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
           exit "$status"
 
       # Runs whenever the pipeline finished, including when the comparison
       # flagged a change, so a flagged build still leaves its audit trail.
+      # A regression is committed as builds/cdv/<date>-regression, which
+      # neither check-updates nor gates compare takes as a baseline, so the
+      # next run compares against the last good build and reports the loss
+      # again instead of treating the shrunken dataset as normal (home#409).
       - name: Commit the audit trail
         id: commit
         if: always() && steps.pipeline.outcome == 'success'
@@ -169,6 +179,7 @@ jobs:
           build="builds/cdv/$(date +%Y%m%d)"
           [ -f "$build/provenance.json" ] || { echo "no provenance.json in $build"; exit 1; }
           [ -f "$build/wildphylo.json" ] || { echo "no wildphylo.json in $build"; exit 1; }
+          build=$(scripts/quarantine-regression.sh "$build")
           git add "$build"
           git diff --staged --quiet || \
             git commit -m "Scheduled rebuild: cdv $(date +%Y-%m-%d)"
@@ -203,6 +214,14 @@ jobs:
                 '',
                 `Run: ${run}`
               ];
+              if ('${{ steps.compare.outputs.verdict }}' === 'regression' && !commitFailed) {
+                body.splice(body.length - 1, 0,
+                  `The build is committed as builds/cdv/${day.replace(/-/g, '')}-regression,`,
+                  'so it is not the next baseline: the next run compares against',
+                  'the last good build and reports the same change again until the',
+                  'cause is fixed.',
+                  '');
+              }
               if (flagged && commitFailed) {
                 body.splice(body.length - 1, 0,
                   'The commit step also failed, so this build is not in builds/.',
@@ -232,5 +251,36 @@ jobs:
               repo: context.repo.repo,
               title,
               body: body.join('\n'),
+              labels: ['rebuild', 'needs-review']
+            })
+
+      # A review verdict (a warning, such as an R^2 or clock-slope move beyond
+      # 50%, or a count unchanged while records were swapped) exits 0, so the
+      # run is green and the failure() step above stays quiet. Without this
+      # step the only trace would be the committed markdown (home#409). The
+      # build is still the next baseline: a review is a change to look at,
+      # not a regression.
+      - name: Open an issue if the comparison asks for review
+        if: always() && steps.compare.outputs.verdict == 'review'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
+        with:
+          script: |
+            const day = new Date().toISOString().slice(0, 10);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Scheduled rebuild needs review (${day})`,
+              body: [
+                'The comparison against the previous build returned a review',
+                'verdict: nothing regressed, but at least one quantity moved',
+                'beyond its tolerance. The findings are in the run summary and in',
+                `builds/cdv/${day.replace(/-/g, '')}/build_comparison.md.`,
+                '',
+                'This build is the baseline for the next run, so check it before',
+                'the next scheduled rebuild.',
+                '',
+                `Run: ${run}`
+              ].join('\n'),
               labels: ['rebuild', 'needs-review']
             })
