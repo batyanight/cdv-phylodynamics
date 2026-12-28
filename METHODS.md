@@ -208,7 +208,11 @@ host composition:
 | viverrid | 6 | 0.3 |
 | ursid | 4 | 0.2 |
 
-Wild carnivores comprised 823 sequences (46.7%).
+Wild carnivores comprised 823 sequences (46.7%). That total is every group in the table
+except `domestic_dog`, `primate` and `other`, so it counts the 8 pinniped sequences as wild.
+`hosts.wild_groups` omitted `pinniped` until home#407 and so would have given 815; the
+configs now name it and `tests/test_host_groups_wild.py` holds the two definitions together.
+No published figure changes.
 
 ---
 

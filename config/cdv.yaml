@@ -86,7 +86,13 @@ hosts:
   table: config/host_groups.tsv
   # Groups considered wild for the purposes of subsampling and reporting.
   # This was a hardcoded set inside 06_subsample.py.
-  wild_groups: [wild_felid, wild_canid, mustelid, procyonid, ailurid, ursid, viverrid]
+  #
+  # Every group the host table produces is listed here except domestic_dog (a
+  # carnivore, not wild), primate, other and unknown. pinniped was missing until
+  # home#407: seals and sea lions were counted outside the wild share, which put
+  # the config 8 sequences below the published total of 823 (METHODS section 5).
+  # tests/test_host_groups_wild.py keeps the list and the host table in step.
+  wild_groups: [wild_felid, wild_canid, mustelid, procyonid, ailurid, ursid, viverrid, pinniped]
   reservoir_candidates: [procyonid]
   min_group_size: 5       # warn below this; a singleton group cannot inform a rate
 
