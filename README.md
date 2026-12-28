@@ -142,7 +142,10 @@ before anything downloads.
 
 A build writes to `builds/cdv/<YYYYMMDD>/`; the newest date is the current build, and
 earlier builds are kept. The audit trail is the tracked subset of that folder. Pin
-`--config build_date=<YYYYMMDD>` to resume or reproduce a build.
+`--config build_date=<YYYYMMDD>` to resume or reproduce a build. A scheduled rebuild
+whose comparison verdict is `regression` is committed as `builds/cdv/<YYYYMMDD>-regression/`
+instead, so it is never the baseline for the next comparison; a `review` verdict opens an
+issue.
 
 **The Nextstrain entry only changes when a new `auspice/cdv-phylodynamics.json` is pushed
 to `main`.** Rebuilding does not change it. Push a regenerated dataset only after
