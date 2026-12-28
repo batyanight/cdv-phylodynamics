@@ -65,6 +65,7 @@ hosts:
   - ailurid
   - ursid
   - viverrid
+  - pinniped
   reservoir_candidates:
   - procyonid
   min_group_size: 5
