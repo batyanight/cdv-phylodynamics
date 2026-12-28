@@ -173,6 +173,11 @@ defines every coordinate in the annotation), and `data/processed/metadata_clean.
 - [ ] Asymmetric trait model without BSSVS, for directional transition rates
 - [ ] Investigation of the 4 Danish sequences and one *Meles meles* record
 - [ ] Verification of every lineage reference accession against its primary source
+      (first half done: `scripts/check_lineage_references.py` checks all 23 rows
+      against their GenBank records and writes
+      [docs/lineage-reference-check.tsv](docs/lineage-reference-check.tsv).
+      Four rows disagree, 19 are unresolved because the record names no lineage.
+      Reading the depositing publications for those 19 is the remaining half.)
 - [x] Auspice dataset, served through Nextstrain Community, with H domain annotation in A75/17 coordinates
 
 ## Known limitations
