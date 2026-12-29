@@ -7,7 +7,9 @@ the table's species-name fix (9e3754a) came on 2026-09-18, so the tracked file
 still carries names the old table gave. Every host_canonical value, and every
 Auspice tip's species, must be the one the committed table gives the same
 row's host_raw, unless the (host_raw, stored name) pair is listed in
-DOCUMENTED_DIFFERENCES with the reason it stands.
+DOCUMENTED_DIFFERENCES (metadata) or AUSPICE_DIFFERENCES with the reason it
+stands. The metadata file was regenerated on 2026-12-28; the published Auspice
+file was not.
 
 The replay uses wildphylo's own matcher (word-boundary, first match wins), not
 a re-implementation, so it agrees with what `wildphylo curate metadata` does.
@@ -24,37 +26,19 @@ TABLE = REPO / "config" / "host_groups.tsv"
 METADATA = REPO / "data" / "processed" / "metadata_clean.tsv"
 AUSPICE = REPO / "auspice" / "cdv-phylodynamics.json"
 
-PENDING = ("pending home#403: written before the 9e3754a table fix; "
-           "regenerate the file or give the reason the stored name stands")
+# metadata_clean.tsv was regenerated from the table (scripts/replay_host_table.py),
+# so no stored name may differ from the table's.
+DOCUMENTED_DIFFERENCES = {}
 
-# (host_raw, stored host_canonical) -> reason the stored name stands.
-# The comment gives the name the table gives today.
-DOCUMENTED_DIFFERENCES = {
-    ("Arctocephalus forsteri (Fur seal)", "Phoca sp."): PENDING,  # Arctocephalus sp.
-    ("Baikal seal", "Phoca sp."): PENDING,  # Pusa sibirica
-    ("Brown Hyena", "Crocuta crocuta"): PENDING,  # Parahyaena brunnea
-    ("Caspian seal", "Phoca sp."): PENDING,  # Pusa caspica
-    ("Cerdocyon thous (crab-eating fox)", "Vulpes sp."): PENDING,  # Cerdocyon thous
-    ("Ethiopian wolf", "Canis lupus"): PENDING,  # Canis simensis
-    ("Eurasian Lynx (Lynx lynx)", "Lynx sp."): PENDING,  # Lynx lynx
-    ("Eurasian lynx (Lynx lynx)", "Lynx sp."): PENDING,  # Lynx lynx
-    ("Golden jackal", "Canis sp."): PENDING,  # Canis aureus
-    ("golden jackal", "Canis sp."): PENDING,  # Canis aureus
-    ("Lynx lynx", "Lynx sp."): PENDING,  # Lynx lynx
-    ("Lynx pardinus", "Lynx sp."): PENDING,  # Lynx pardinus
-    ("Martes pennanti (fisher)", "Martes sp."): PENDING,  # Pekania pennanti
-    ("Martes zibellina", "Martes sp."): PENDING,  # Martes zibellina
-    ("Mustela putorius", "Mustela sp."): PENDING,  # Mustela putorius furo
-    ("Mustela putorius furo", "Mustela sp."): PENDING,  # Mustela putorius furo
-    ("Neovison vison", "Neovison vison"): PENDING,  # Neogale vison
-    ("Neovison vison (mink)", "Neovison vison"): PENDING,  # Neogale vison
-    ("Neovison vison; female", "Neovison vison"): PENDING,  # Neogale vison
-    ("Vulpes lagopus", "Vulpes sp."): PENDING,  # Vulpes lagopus
-    ("Vulpes lagopus (fox)", "Vulpes sp."): PENDING,  # Vulpes lagopus
-    ("Vulpes vulpes", "Vulpes sp."): PENDING,  # Vulpes vulpes
-    ("Vulpes_vulpes", "Vulpes sp."): PENDING,  # Vulpes vulpes
-    ("Vulpes zerda", "Vulpes sp."): PENDING,  # Vulpes zerda
-    ("bat-eared fox", "Vulpes vulpes"): PENDING,  # Otocyon megalotis
+# The published Auspice JSON was not republished (home#403: that waits until the
+# project is unparked). Its 8 tips keep the name the table gave when it was built.
+# (host_raw, name shown in Auspice) -> reason it stands. The comment gives the
+# name the table gives today; METHODS 12.5 lists the 8 tips.
+NOT_REPUBLISHED = "Auspice not republished until the project is unparked (METHODS 12.5)"
+AUSPICE_DIFFERENCES = {
+    ("Neovison vison", "Neovison vison"): NOT_REPUBLISHED,  # Neogale vison (4 tips)
+    ("Neovison vison (mink)", "Neovison vison"): NOT_REPUBLISHED,  # Neogale vison (1 tip)
+    ("Martes pennanti (fisher)", "Martes sp."): NOT_REPUBLISHED,  # Pekania pennanti (3 tips)
 }
 
 
@@ -126,7 +110,18 @@ class HostNamesMatchTable(unittest.TestCase):
             raw, _, table = self.species[acc]
             triples.append((raw, shown, table))
         self.assertEqual(missing, [], "Auspice tips with no metadata_clean.tsv row")
-        self.assertEqual(undocumented(triples, DOCUMENTED_DIFFERENCES), [])
+        self.assertEqual(undocumented(triples, AUSPICE_DIFFERENCES), [])
+        # A republished Auspice file leaves stale entries behind.
+        occurring = {(raw, shown) for raw, shown, table in triples if shown != table}
+        self.assertEqual(sorted(set(AUSPICE_DIFFERENCES) - occurring), [])
+
+    def test_the_eight_unrepublished_tips(self):
+        tree = json.loads(AUSPICE.read_text())["tree"]
+        differing = [tip["node_attrs"]["accession"]["value"] for tip in tips(tree)
+                     if tip["node_attrs"].get("species", {}).get("value", "")
+                     != self.species[tip["node_attrs"]["accession"]["value"]][2]]
+        self.assertEqual(sorted(differing), ["KF430371", "KF430372", "KF430373", "KF430374",
+                                             "MH644852", "MH644853", "MH644854", "MH644855"])
 
 
 class Undocumented(unittest.TestCase):

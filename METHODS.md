@@ -832,6 +832,42 @@ tip labels and metadata line up before running the pipeline.
   public GitHub repository at `nextstrain.org/community/batyanight/cdv-phylodynamics`
 - Include the BEAST XML, the MCC tree, and the exclusion log as supplementary material
 
+### 12.5 Species names: the regenerated metadata and the published Auspice file
+
+**What was done (2026-12-28, batyanight/home#403).** `data/processed/metadata_clean.tsv` was
+written on 2026-08-30. The host table's species-name fix (commit 9e3754a) came on 2026-09-18,
+so 219 of its 1761 rows still carried names the old table gave. Two table errors were also
+fixed: `mink` and `mustela vison` gave *Neovison vison* while `neovison` gave *Neogale vison*
+(one animal, two names; all three now give *Neogale vison*), and `mustela putorius` (the
+European polecat) gave the ferret's name *Mustela putorius furo* (it now gives *Mustela
+putorius*; `mustela putorius furo` and `ferret` give the ferret's). The file was then
+regenerated with `scripts/replay_host_table.py`, which recomputes `host_canonical`,
+`host_group` and `host_ambiguous` from `host_raw` with wildphylo's own matcher and leaves
+every other column alone. Only `host_canonical` changed (219 cells); no `host_group` changed,
+so the BEAST host trait, the host-transition results and every tip label (which carry the
+group, not the species) are unaffected. `tests/test_host_canonical.py` holds the file and the
+table together.
+
+**What was not done.** The published Auspice JSON (`auspice/cdv-phylodynamics.json`) was not
+republished; that waits until the project is unparked. Its `species` attribute (§12.1) was
+read from the old file, so 8 of its 162 tips show a name the table no longer gives:
+
+| Tips | `host_raw` | Shown in Auspice | Table gives |
+|---|---|---|---|
+| KF430371, KF430372, KF430373, KF430374 | Neovison vison | *Neovison vison* | *Neogale vison* |
+| MH644852 | Neovison vison (mink) | *Neovison vison* | *Neogale vison* |
+| MH644853, MH644854, MH644855 | Martes pennanti (fisher) | *Martes* sp. | *Pekania pennanti* |
+
+The species counts in §8.1 are the names as published (*Neovison vison* 5, *Martes* sp. 3) and
+are not rewritten. *Neovison vison* is the older name of *Neogale vison* (the genus was
+reassigned in 2021), so the mink tips are the same animal under a superseded name; the three
+fisher tips were genus-level names for a species the table now resolves.
+
+**Open.** One host string, `European mink` (1 row), matches the pattern `mink` and so is
+named *Neogale vison* (the American mink). The European mink is *Mustela lutreola*. This was
+true under the old table too and is not changed here; it needs a table rule above `mink`
+and a decision about the row.
+
 ---
 
 ## 13. Outstanding items checklist
