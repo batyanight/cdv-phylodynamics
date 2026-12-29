@@ -147,15 +147,16 @@ domestic cat	Felis catus	other
 mustela nigripes	Mustela nigripes	mustelid
 black-footed ferret	Mustela nigripes	mustelid
 black footed ferret	Mustela nigripes	mustelid
-mustela putorius	Mustela putorius furo	mustelid
+mustela putorius furo	Mustela putorius furo	mustelid
+mustela putorius	Mustela putorius	mustelid
 ferret	Mustela putorius furo	mustelid
 # Neovison vison was reassigned to Neogale in 2021; both names are in GenBank.
 neogale	Neogale vison	mustelid
 neovison	Neogale vison	mustelid
 pekania	Pekania pennanti	mustelid
 fisher	Pekania pennanti	mustelid
-mustela vison	Neovison vison	mustelid
-mink	Neovison vison	mustelid
+mustela vison	Neogale vison	mustelid
+mink	Neogale vison	mustelid
 mustela	Mustela sp.	mustelid
 # Martes species precede the genus.
 martes zibellina	Martes zibellina	mustelid
