@@ -77,6 +77,15 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(result["record_lineages"], "America-2")
         self.assertEqual(fetched, {"AF164967": "nuccore"})
 
+    def test_strain_agreement_is_by_whole_token_not_substring(self):
+        self.assertFalse(chk._strain_agrees("1", "A75/17"))
+        self.assertTrue(chk._strain_agrees("A75/17", "A75/17"))
+        self.assertTrue(chk._strain_agrees("1493/Han89", "1493"))
+        self.assertTrue(chk._strain_agrees("Black panther A-92", "Black panther A92"))
+        self.assertTrue(chk._strain_agrees("2", "Snyder Hill 2"))
+        self.assertFalse(chk._strain_agrees("5", "Onderstepoort"))
+        self.assertIsNone(chk._strain_agrees("", "A75/17"))
+
     def test_mismatching_strain_disagrees(self):
         row = chk.Row("AF164967", "America-2", "A75/17", "nuc", "src")
         xml = genbank_xml(
