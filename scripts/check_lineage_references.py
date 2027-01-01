@@ -201,11 +201,20 @@ def lineages_named(text, known):
     return found
 
 
+def _strain_tokens(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
 def _strain_agrees(table_strain, record_strain):
     left, right = _normalise(table_strain), _normalise(record_strain)
     if not left or not right:
         return None
-    return left in right or right in left
+    if left == right:
+        return True
+    # Otherwise one strain must sit inside the other on whole-token boundaries,
+    # so a table strain "1" does not agree with "A75/17" (normalised "a7517").
+    a, b = _strain_tokens(table_strain), _strain_tokens(record_strain)
+    return f" {a} " in f" {b} " or f" {b} " in f" {a} "
 
 
 def check_row(row, record, known, error=""):
